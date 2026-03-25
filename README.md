@@ -1,53 +1,75 @@
 # Audio Transcription Workflow
 
-Transcribe audio files using **Groq Whisper API** (free) or Google Cloud Speech-to-Text.
+Automated audio transcription with AI summaries and Confluence integration.
+
+## Features
+
+- **Free transcription** via Groq Whisper API (~4 hours/day free)
+- **AI-generated summaries** with key points, action items, and equipment lists
+- **Confluence integration** - auto-publish summaries to your personal space
+- **Batch processing** - process multiple audio files at once
 
 ## Prerequisites
 
-- [ffmpeg](https://ffmpeg.org/) - install via `winget install Gyan.FFmpeg`
-- [Groq API key](https://console.groq.com) (free) - or Google Cloud SDK for paid option
+Install via winget (Windows):
+```bash
+winget install Gyan.FFmpeg
+winget install jqlang.jq
+```
+
+Get free API keys:
+- [Groq API key](https://console.groq.com) - for transcription & AI summaries
+- [Confluence API token](https://id.atlassian.com/manage-profile/security/api-tokens) - for publishing (optional)
 
 ## Folder Structure
 
 ```
 Transcription/
-├── input/       # Drop audio files here (.m4a, .mp3, .wav, etc.)
-├── converted/   # FLAC files after conversion
-├── transcripts/ # Raw text transcripts
-├── summaries/   # Team-ready summaries
-└── archive/     # Completed original recordings
+├── input/           # Drop audio files here
+├── converted/       # FLAC files (temporary)
+├── transcripts/     # Raw transcripts
+├── summaries/       # AI-generated summaries
+├── archive/         # Processed originals
+└── transcribe-all.sh  # Main script
 ```
 
-## Usage
+## Quick Start
 
-### With Claude Code
+### Option 1: With Claude Code
+```
+> Transcribe the files in input folder
+```
 
-Just say:
-> "Transcribe the files in input folder"
+### Option 2: Run the script directly
+```bash
+cd Transcription
+./transcribe-all.sh
+```
 
-Claude will handle the entire workflow automatically.
+## What it does
 
-### Manual Steps (Groq - FREE)
+1. **Converts** audio to FLAC format
+2. **Transcribes** using Groq Whisper (free)
+3. **Generates AI summary** with:
+   - Key points
+   - Action items
+   - Equipment/systems mentioned
+4. **Publishes to Confluence** (if configured)
+5. **Archives** original files
 
-1. **Get your Groq API key** at https://console.groq.com (free)
+## Configuration
 
-2. **Convert audio to FLAC**
-   ```bash
-   ffmpeg -i input.m4a -ar 16000 -ac 1 output.flac
-   ```
+Set environment variables in `~/.bashrc`:
 
-3. **Transcribe with Groq**
-   ```bash
-   curl -X POST "https://api.groq.com/openai/v1/audio/transcriptions" \
-     -H "Authorization: Bearer YOUR_GROQ_API_KEY" \
-     -F "file=@output.flac" \
-     -F "model=whisper-large-v3-turbo" \
-     -F "response_format=text"
-   ```
+```bash
+# Required
+export GROQ_API_KEY="your_groq_key"
 
-### Alternative: Google Cloud (Paid)
-
-See [GOOGLE_CLOUD.md](GOOGLE_CLOUD.md) for the paid Google Cloud Speech-to-Text workflow.
+# Optional - for Confluence integration
+export CONFLUENCE_DOMAIN="yourcompany.atlassian.net"
+export CONFLUENCE_EMAIL="you@company.com"
+export CONFLUENCE_TOKEN="your_api_token"
+```
 
 ## Supported Audio Formats
 
@@ -55,22 +77,36 @@ See [GOOGLE_CLOUD.md](GOOGLE_CLOUD.md) for the paid Google Cloud Speech-to-Text 
 - iPhone Voice Memos (.m4a)
 - MP3, WAV, OGG, FLAC, AAC
 
-## Cost Comparison
+## Cost
 
-| Service | Cost | Limit |
-|---------|------|-------|
-| **Groq** | FREE | ~4 hours/day |
-| Google Cloud | $0.024/min | Pay as you go |
+| Service | Cost | Daily Limit |
+|---------|------|-------------|
+| **Groq Whisper** | FREE | ~4 hours |
+| **Groq LLM (summaries)** | FREE | Generous |
+| Google Cloud (backup) | $0.024/min | Unlimited |
 
-## Setup
+## Example Output
 
-1. Clone this repo
-2. Copy the `Transcription/` folder to your working directory
-3. Get a free Groq API key at https://console.groq.com
-4. Set your API key:
-   ```bash
-   export GROQ_API_KEY="your_key_here"
-   ```
+### Summary (summaries/Coleman_summary.md)
+```markdown
+## Site Visit Summary - Coleman
+
+**Date:** 2026-03-25
+
+### Key Points
+- Discussion of network setup at temporary plant
+- New plant being built, replacing this one in 2-3 years
+- Control room and electric room visited
+
+### Action Items
+- Visit control room to learn more about setup
+- Follow up on sensor installation
+
+### Equipment/Systems Discussed
+- Ethernet cables, WiFi
+- Cisco switches, fiber optic
+- Gearbox sensors
+```
 
 ## License
 
