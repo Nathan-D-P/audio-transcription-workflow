@@ -1,0 +1,20 @@
+# Audio files
+*.m4a
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.aac
+
+# Transcripts (personal data)
+Transcription/transcripts/*.txt
+Transcription/summaries/*.md
+!Transcription/summaries/example.md
+
+# Archive
+Transcription/archive/*
+!Transcription/archive/.gitkeep
+
+# Temp files
+*.tmp
+temp.txt
