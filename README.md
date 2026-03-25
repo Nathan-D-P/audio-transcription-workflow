@@ -1,13 +1,11 @@
 # Audio Transcription Workflow
 
-Transcribe audio files using Google Cloud Speech-to-Text with Claude Code.
+Transcribe audio files using **Groq Whisper API** (free) or Google Cloud Speech-to-Text.
 
 ## Prerequisites
 
-- [Google Cloud SDK](https://cloud.google.com/sdk/docs/install) (`gcloud` CLI)
 - [ffmpeg](https://ffmpeg.org/) - install via `winget install Gyan.FFmpeg`
-- GCP project with Speech-to-Text API enabled
-- GCS bucket for temporary storage
+- [Groq API key](https://console.groq.com) (free) - or Google Cloud SDK for paid option
 
 ## Folder Structure
 
@@ -29,38 +27,27 @@ Just say:
 
 Claude will handle the entire workflow automatically.
 
-### Manual Steps
+### Manual Steps (Groq - FREE)
 
-1. **Convert audio to FLAC**
+1. **Get your Groq API key** at https://console.groq.com (free)
+
+2. **Convert audio to FLAC**
    ```bash
    ffmpeg -i input.m4a -ar 16000 -ac 1 output.flac
    ```
 
-2. **Upload to GCS**
+3. **Transcribe with Groq**
    ```bash
-   gcloud storage cp output.flac gs://YOUR_BUCKET/transcription/
+   curl -X POST "https://api.groq.com/openai/v1/audio/transcriptions" \
+     -H "Authorization: Bearer YOUR_GROQ_API_KEY" \
+     -F "file=@output.flac" \
+     -F "model=whisper-large-v3-turbo" \
+     -F "response_format=text"
    ```
 
-3. **Start transcription**
-   ```bash
-   gcloud ml speech recognize-long-running \
-     "gs://YOUR_BUCKET/transcription/output.flac" \
-     --language-code=en-US \
-     --encoding=FLAC \
-     --sample-rate=16000 \
-     --async
-   ```
-   Returns an operation ID.
+### Alternative: Google Cloud (Paid)
 
-4. **Wait for completion**
-   ```bash
-   gcloud ml speech operations wait OPERATION_ID
-   ```
-
-5. **Clean up GCS**
-   ```bash
-   gcloud storage rm "gs://YOUR_BUCKET/transcription/*"
-   ```
+See [GOOGLE_CLOUD.md](GOOGLE_CLOUD.md) for the paid Google Cloud Speech-to-Text workflow.
 
 ## Supported Audio Formats
 
@@ -68,18 +55,21 @@ Claude will handle the entire workflow automatically.
 - iPhone Voice Memos (.m4a)
 - MP3, WAV, OGG, FLAC, AAC
 
-## Cost
+## Cost Comparison
 
-Google Cloud Speech-to-Text: ~$0.024 per minute (~$1.44 per hour)
+| Service | Cost | Limit |
+|---------|------|-------|
+| **Groq** | FREE | ~4 hours/day |
+| Google Cloud | $0.024/min | Pay as you go |
 
 ## Setup
 
 1. Clone this repo
 2. Copy the `Transcription/` folder to your working directory
-3. Configure your GCS bucket in the workflow
-4. Enable Speech-to-Text API:
+3. Get a free Groq API key at https://console.groq.com
+4. Set your API key:
    ```bash
-   gcloud services enable speech.googleapis.com
+   export GROQ_API_KEY="your_key_here"
    ```
 
 ## License
